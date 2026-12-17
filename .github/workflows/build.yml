@@ -10,19 +10,15 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.5'
+          gradle-version: '8.9'
       - run: |
           mkdir -p extracted
           unzip -o "*.zip" -d extracted
-          BUILD_FILE=$(find extracted -name "build.gradle*" | head -n 1)
-          echo "Found gradle file: $BUILD_FILE"
-          cd "$(dirname "$BUILD_FILE")"
-          if [ -f "../settings.gradle" ] || [ -f "../settings.gradle.kts" ]; then
-            cd ..
-          fi
-          gradle assembleDebug
+          cd extracted/PlayerCareerSimulator
+          gradle assembleDebug --stacktrace
           APK_PATH=$(find . -name "*.apk" | head -n 1)
           cp "$APK_PATH" "$GITHUB_WORKSPACE/game.apk"
       - uses: actions/upload-artifact@v4
